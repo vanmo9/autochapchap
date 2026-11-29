@@ -142,3 +142,13 @@ td .muted { font-size: 12px; }
 @media (max-width: 800px) {
   table { display: block; overflow-x: auto; white-space: nowrap; }
 }
+
+input[type=file]::file-selector-button { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 14px; margin-right: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+input[type=file]::file-selector-button:hover { background: #E3EAE6; }
+textarea { resize: vertical; }
+.form-card h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+.form-card > p { text-align: center; margin: 18px 0 0; font-size: 14px; color: var(--muted); }
+.container > form.card { box-shadow: 0 10px 30px rgba(20, 33, 27, 0.06); padding: 24px; margin-top: 16px; }
+.doc-card { padding: 24px; }
+.doc-card h3 { font-size: 20px; font-weight: 800; }
+.doc-card form { margin-top: 12px; }
