@@ -101,3 +101,20 @@ th { background: var(--surface); }
 button { white-space: nowrap; }
 .filters input, .filters select { height: 46px; }
 .filters label { line-height: 1.2; }
+
+.back-link { display: inline-block; margin-bottom: 14px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.car-title { font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+.car-title .muted { font-size: 20px; font-weight: 500; }
+.desc { font-size: 16px; line-height: 1.6; }
+.spec-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.spec-row span { background: var(--surface); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; text-transform: capitalize; }
+.host-row { display: flex; align-items: center; gap: 14px; padding: 14px; }
+.host-row p { margin: 2px 0 0; font-size: 13px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: 0 0 44px; }
+.ok-text { color: #0B5D3B; font-weight: 600; }
+.book-card { position: sticky; top: 20px; box-shadow: 0 10px 30px rgba(20, 33, 27, 0.08); }
+.book-price { margin: 0 0 8px; font-size: 24px; }
+.price-lines { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.price-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 15px; }
+.price-row.total { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; font-size: 18px; font-weight: 800; }
+.details .two-col { gap: 0 12px; }

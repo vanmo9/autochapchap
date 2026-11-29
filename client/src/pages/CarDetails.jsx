@@ -31,6 +31,7 @@ export default function CarDetails() {
   const total = days > 0 ? days * car.dailyPrice : 0;
   const verified = car.hostId?.verificationStatus === 'verified';
   const today = new Date().toISOString().split('T')[0];
+  const hostName = car.hostId?.fullName || 'Host';
 
   async function requestBooking(e) {
     e.preventDefault();
@@ -49,6 +50,7 @@ export default function CarDetails() {
   return (
     <div className="container details">
       <div>
+        <Link to="/" className="back-link">&larr; Back to all cars</Link>
         {photos.length > 0 ? (
           <>
             <img src={photoUrl(photos[photoIndex])} alt={`${car.make} ${car.model}`} className="main-photo" />
@@ -69,45 +71,70 @@ export default function CarDetails() {
         ) : (
           <div className="photo big">No photos yet</div>
         )}
-        <h3>Description</h3>
-        <p>{car.description || 'No description provided.'}</p>
+        <h3>About this car</h3>
+        <p className="muted desc">{car.description || 'No description provided.'}</p>
       </div>
 
       <div>
-        <h1>{car.make} {car.model} ({car.year})</h1>
-        <h2>KES {car.dailyPrice.toLocaleString()} / day</h2>
-        <p>{car.vehicleType} · {car.fuelType} · {car.seats} seats</p>
-        <p>Location: {car.location}</p>
-        <p>Self-drive only</p>
+        <h1 className="car-title">{car.make} {car.model} <span className="muted">({car.year})</span></h1>
+        <p className="muted">{car.location}</p>
 
-        <div className="card host-box">
-          <strong>Host: {car.hostId?.fullName}</strong>
-          <p className="muted">
-            {verified ? 'Verified host (ID and licence reviewed by Admin)' : 'Host not yet verified'}
-          </p>
+        <div className="spec-row">
+          <span>{car.vehicleType}</span>
+          <span>{car.fuelType}</span>
+          <span>{car.seats} seats</span>
+          <span>Self-drive only</span>
         </div>
 
-        {!user && (
-          <p><Link to="/login">Log in</Link> as a customer to request this car.</p>
-        )}
-        {user && user.role !== 'customer' && (
-          <p className="muted">Only customer accounts can request bookings.</p>
-        )}
-        {user?.role === 'customer' && (
-          <form onSubmit={requestBooking} className="card" style={{ marginTop: 16 }}>
-            <label>Pick-up date</label>
-            <input type="date" min={today} value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
-            <label>Return date</label>
-            <input type="date" min={startDate || today} value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
-            {days > 0 && (
-              <p><strong>{days} day{days === 1 ? '' : 's'} x KES {car.dailyPrice.toLocaleString()} = KES {total.toLocaleString()}</strong></p>
-            )}
-            {error && <p className="error">{error}</p>}
-            <button type="submit" disabled={sending} style={{ width: '100%', marginTop: 12 }}>
-              {sending ? 'Sending...' : 'Request booking'}
-            </button>
-          </form>
-        )}
+        <div className="host-box host-row">
+          <div className="avatar">{hostName.charAt(0).toUpperCase()}</div>
+          <div>
+            <strong>Hosted by {hostName}</strong>
+            <p className={verified ? 'ok-text' : 'muted'}>
+              {verified ? 'ID and licence verified by Admin' : 'Host not yet verified'}
+            </p>
+          </div>
+        </div>
+
+        <div className="card book-card">
+          <p className="book-price"><strong>KES {car.dailyPrice.toLocaleString()}</strong> <span className="muted">/ day</span></p>
+
+          {!user && (
+            <p><Link to="/login">Log in</Link> as a customer to request this car.</p>
+          )}
+          {user && user.role !== 'customer' && (
+            <p className="muted">Only customer accounts can request bookings.</p>
+          )}
+          {user?.role === 'customer' && (
+            <form onSubmit={requestBooking}>
+              <div className="two-col">
+                <div>
+                  <label>Pick-up</label>
+                  <input type="date" min={today} value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
+                </div>
+                <div>
+                  <label>Return</label>
+                  <input type="date" min={startDate || today} value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+                </div>
+              </div>
+              {days > 0 && (
+                <div className="price-lines">
+                  <div className="price-row">
+                    <span>KES {car.dailyPrice.toLocaleString()} x {days} day{days === 1 ? '' : 's'}</span>
+                    <span>KES {total.toLocaleString()}</span>
+                  </div>
+                  <div className="price-row muted"><span>Broker fee</span><span>KES 0</span></div>
+                  <div className="price-row total"><span>Total</span><span>KES {total.toLocaleString()}</span></div>
+                </div>
+              )}
+              {error && <p className="error">{error}</p>}
+              <button type="submit" disabled={sending} style={{ width: '100%', marginTop: 16 }}>
+                {sending ? 'Sending...' : 'Request to book'}
+              </button>
+              <p className="muted" style={{ textAlign: 'center', margin: '10px 0 0' }}>You won't be charged yet. The owner accepts or declines first.</p>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );
