@@ -88,7 +88,7 @@ export default function MyBookings() {
                   <td>{b.hostId?.fullName}</td>
                   <td>{fmt(b.startDate)} to {fmt(b.endDate)}</td>
                   <td>KES {b.totalPrice.toLocaleString()}</td>
-                  <td><span className="badge">{b.status}</span></td>
+                  <td><span className={`badge st-${b.status}`}>{b.status}</span></td>
                   <td>
                     {p ? (
                       <>

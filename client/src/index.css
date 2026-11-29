@@ -118,3 +118,27 @@ button { white-space: nowrap; }
 .price-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 15px; }
 .price-row.total { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; font-size: 18px; font-weight: 800; }
 .details .two-col { gap: 0 12px; }
+
+.container > h1, .container .row-between h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+.container h2 { font-size: 22px; font-weight: 800; margin: 28px 0 4px; }
+
+table { border: 1px solid var(--line); border-radius: 16px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+th, td { border: 0; border-bottom: 1px solid var(--line); padding: 14px 16px; vertical-align: middle; font-size: 14px; }
+th { background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #FAFBFA; }
+td .muted { font-size: 12px; }
+
+.badge { text-transform: capitalize; }
+.badge.st-requested { background: #FFF4D6; color: #7A5200; border-color: #F3DFA0; }
+.badge.st-confirmed { background: #DFF3EA; color: #0B5D3B; border-color: #BFE3D2; }
+.badge.st-completed { background: var(--surface); color: var(--muted); }
+.badge.st-declined, .badge.st-cancelled, .badge.st-rejected, .badge.st-expired { background: #FDE8E8; color: #9B1C1C; border-color: #F5C2C2; }
+
+.stat { padding: 18px 20px; }
+.stat span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.notice { background: #DFF3EA; border-color: #BFE3D2; color: #0B5D3B; font-weight: 600; }
+
+@media (max-width: 800px) {
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
