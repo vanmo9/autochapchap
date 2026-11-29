@@ -97,3 +97,7 @@ th { background: var(--surface); }
 .thumbs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
 .thumb { width: 90px; height: 64px; object-fit: cover; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; opacity: 0.6; }
 .thumb.active { opacity: 1; outline: 2px solid var(--green); }
+
+button { white-space: nowrap; }
+.filters input, .filters select { height: 46px; }
+.filters label { line-height: 1.2; }
