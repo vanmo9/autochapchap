@@ -12,7 +12,7 @@ const vehicleSchema = new mongoose.Schema({
   dailyPrice: { type: Number, required: true, min: 1, max: 200000 },  
   description: { type: String, default: '' },
   photos: { type: [String], default: [] },
-  listingStatus: { type: String, enum: ['active', 'paused', 'removed'], default: 'active' }
+  listingStatus: { type: String, enum: ['active', 'paused', 'removed', 'deleted'], default: 'active' }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Vehicle', vehicleSchema);

@@ -2,10 +2,12 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Vehicle = require('../models/Vehicle');
 const User = require('../models/User');
+const Booking = require('../models/Booking');
 const { protect, allowRoles } = require('../middleware/auth');
 
 const router = express.Router();
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const GONE = ['removed', 'deleted'];
 
 // Host adds a car
 router.post('/', protect, allowRoles('host'), async (req, res) => {
@@ -23,7 +25,7 @@ router.post('/', protect, allowRoles('host'), async (req, res) => {
 
 // Host sees their own cars
 router.get('/mine', protect, allowRoles('host'), async (req, res) => {
-  const vehicles = await Vehicle.find({ hostId: req.user.id, listingStatus: { $ne: 'removed' } });
+  const vehicles = await Vehicle.find({ hostId: req.user.id, listingStatus: { $nin: GONE } });
   res.json(vehicles);
 });
 
@@ -51,19 +53,19 @@ router.get('/:id', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id))
     return res.status(400).json({ message: 'Invalid car id' });
   const vehicle = await Vehicle.findById(req.params.id).populate('hostId', 'fullName verificationStatus');
-  if (!vehicle || vehicle.listingStatus === 'removed')
+  if (!vehicle || GONE.includes(vehicle.listingStatus))
     return res.status(404).json({ message: 'Car not found' });
   res.json(vehicle);
 });
 
-// Host updates their own car (not one the Admin removed)
+// Host updates their own car (not one the Admin removed or the host deleted)
 router.put('/:id', protect, allowRoles('host'), async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id))
     return res.status(400).json({ message: 'Invalid car id' });
   const vehicle = await Vehicle.findOne({
     _id: req.params.id,
     hostId: req.user.id,
-    listingStatus: { $ne: 'removed' }
+    listingStatus: { $nin: GONE }
   });
   if (!vehicle) return res.status(404).json({ message: 'Car not found' });
   if (req.body.listingStatus !== undefined && !['active', 'paused'].includes(req.body.listingStatus))
@@ -72,6 +74,29 @@ router.put('/:id', protect, allowRoles('host'), async (req, res) => {
   allowed.forEach((k) => { if (req.body[k] !== undefined) vehicle[k] = req.body[k]; });
   await vehicle.save();
   res.json(vehicle);
+});
+
+// Host deletes their own car (kept in the database so booking history stays intact)
+router.delete('/:id', protect, allowRoles('host'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id))
+    return res.status(400).json({ message: 'Invalid car id' });
+  const vehicle = await Vehicle.findOne({
+    _id: req.params.id,
+    hostId: req.user.id,
+    listingStatus: { $nin: GONE }
+  });
+  if (!vehicle) return res.status(404).json({ message: 'Car not found' });
+  const open = await Booking.countDocuments({
+    vehicleId: vehicle._id,
+    status: { $in: ['requested', 'confirmed'] }
+  });
+  if (open > 0)
+    return res.status(400).json({
+      message: `This car has ${open} open booking${open === 1 ? '' : 's'}. Decline requests and finish or cancel trips first.`
+    });
+  vehicle.listingStatus = 'deleted';
+  await vehicle.save();
+  res.json({ message: 'Car deleted' });
 });
 
 module.exports = router;

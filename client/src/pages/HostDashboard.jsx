@@ -52,6 +52,17 @@ export default function HostDashboard() {
     }
   }
 
+  async function deleteCar(car) {
+    if (!window.confirm(`Delete ${car.make} ${car.model}? It will be removed from the site. This cannot be undone.`)) return;
+    setError('');
+    try {
+      await api(`/vehicles/${car._id}`, { method: 'DELETE' });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   const count = (status) => (requests ? requests.filter((r) => r.status === status).length : '-');
   const paymentFor = (b) => payments.find((p) => p.bookingId === b._id);
   const earnings = payments.filter((p) => p.status === 'paid').reduce((sum, p) => sum + p.amount, 0);
@@ -89,7 +100,7 @@ export default function HostDashboard() {
                 <td>KES {car.dailyPrice.toLocaleString()}</td>
                 <td><span className="badge">{car.listingStatus}</span></td>
                 <td>
-                  <button className="secondary small" onClick={() => toggleCar(car)}>
+                  <button className="secondary small danger" onClick={() => deleteCar(car)}>Delete</button>{' '}<button className="secondary small" onClick={() => toggleCar(car)}>
                     {car.listingStatus === 'active' ? 'Pause' : 'Activate'}
                   </button>
                 </td>

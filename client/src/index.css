@@ -167,3 +167,6 @@ textarea { resize: vertical; }
 .container.wide .car-card h3 { font-size: 16px; margin: 10px 0 2px; }
 .container.wide .car-card p { margin: 2px 0; font-size: 14px; }
 .container.wide .trust { margin-top: 40px; }
+
+button.secondary.danger { color: #9B1C1C; border-color: #F5C2C2; }
+button.secondary.danger:hover { background: #FDE8E8; }
