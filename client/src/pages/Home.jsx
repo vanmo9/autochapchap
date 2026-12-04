@@ -43,7 +43,7 @@ export default function Home() {
   }
 
   return (
-    <div className="container">
+    <div className="container wide">
       <section className="hero">
         <p className="hero-eyebrow">Car hire in Kenya, owner to renter</p>
         <h1>Hire a car straight from its owner.</h1>

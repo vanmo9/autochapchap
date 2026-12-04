@@ -152,3 +152,18 @@ textarea { resize: vertical; }
 .doc-card { padding: 24px; }
 .doc-card h3 { font-size: 20px; font-weight: 800; }
 .doc-card form { margin-top: 12px; }
+
+/* Wide home page */
+.container.wide { max-width: 1680px; padding: 16px 40px 40px; }
+.container.wide .hero { padding: 4px 0 0; }
+.container.wide .hero-eyebrow { margin: 0 0 4px; font-size: 12px; }
+.container.wide .hero h1 { font-size: clamp(28px, 3.2vw, 46px); max-width: none; margin-bottom: 6px; }
+.container.wide .hero-sub { font-size: 16px; max-width: none; }
+.container.wide .filters { margin: 16px 0 12px; padding: 14px 18px; }
+.container.wide .chips { margin-bottom: 14px; }
+.container.wide h2 { margin: 6px 0 0; font-size: 20px; }
+.container.wide .grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; margin-top: 12px; }
+.container.wide .car-photo, .container.wide .photo { height: 150px; border-radius: 14px; }
+.container.wide .car-card h3 { font-size: 16px; margin: 10px 0 2px; }
+.container.wide .car-card p { margin: 2px 0; font-size: 14px; }
+.container.wide .trust { margin-top: 40px; }
