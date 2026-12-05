@@ -170,3 +170,9 @@ textarea { resize: vertical; }
 
 button.secondary.danger { color: #9B1C1C; border-color: #F5C2C2; }
 button.secondary.danger:hover { background: #FDE8E8; }
+
+.photo-tiles { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 18px; }
+.photo-tile { position: relative; }
+.photo-tile img { width: 140px; height: 100px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); display: block; }
+.photo-tile button { position: absolute; top: 6px; right: 6px; padding: 2px 10px; font-size: 12px; border-radius: 999px; background: rgba(20, 33, 27, 0.8); border-color: transparent; }
+.photo-tile button:hover { background: #9B1C1C; border-color: #9B1C1C; }

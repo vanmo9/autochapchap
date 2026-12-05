@@ -100,7 +100,7 @@ export default function HostDashboard() {
                 <td>KES {car.dailyPrice.toLocaleString()}</td>
                 <td><span className="badge">{car.listingStatus}</span></td>
                 <td>
-                  <button className="secondary small danger" onClick={() => deleteCar(car)}>Delete</button>{' '}<button className="secondary small" onClick={() => toggleCar(car)}>
+                  <Link to={`/host/cars/${car._id}/edit`}><button className="secondary small">Edit</button></Link>{' '}<button className="secondary small danger" onClick={() => deleteCar(car)}>Delete</button>{' '}<button className="secondary small" onClick={() => toggleCar(car)}>
                     {car.listingStatus === 'active' ? 'Pause' : 'Activate'}
                   </button>
                 </td>

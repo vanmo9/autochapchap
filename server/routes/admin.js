@@ -11,7 +11,7 @@ router.use(protect, allowRoles('admin')); // every route below is Admin-only
 
 // All listings, including paused and removed ones
 router.get('/vehicles', async (req, res) => {
-  const vehicles = await Vehicle.find()
+  const vehicles = await Vehicle.find({ listingStatus: { $ne: 'deleted' } })
     .populate('hostId', 'fullName email accountStatus')
     .sort({ createdAt: -1 });
   res.json(vehicles);

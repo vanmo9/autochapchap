@@ -8,6 +8,7 @@ import CarDetails from './pages/CarDetails';
 import MyBookings from './pages/MyBookings';
 import HostDashboard from './pages/HostDashboard';
 import AddCar from './pages/AddCar';
+import EditCar from './pages/EditCar';
 import Verify from './pages/Verify';
 import AdminReview from './pages/AdminReview';
 import AdminModeration from './pages/AdminModeration';
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/admin/comparison" element={<RequireRole roles={['admin']}><AdminComparison /></RequireRole>} />
         <Route path="/host/add" element={<RequireRole roles={['host']}><AddCar /></RequireRole>} />
         <Route path="/host/add-car" element={<RequireRole roles={['host']}><AddCar /></RequireRole>} />
+        <Route path="/host/cars/:id/edit" element={<RequireRole roles={['host']}><EditCar /></RequireRole>} />
       </Routes>
     </>
   );

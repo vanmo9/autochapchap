@@ -60,4 +60,28 @@ router.post('/:id/photos', protect, allowRoles('host'), async (req, res) => {
   });
 });
 
+// A host removes one photo from one of their own cars
+router.delete('/:id/photos', protect, allowRoles('host'), async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id))
+    return res.status(400).json({ message: 'Invalid car id' });
+  const { photo } = req.body;
+  const vehicle = await Vehicle.findOne({
+    _id: req.params.id,
+    hostId: req.user.id,
+    listingStatus: { $nin: ['removed', 'deleted'] }
+  });
+  if (!vehicle) return res.status(404).json({ message: 'Car not found' });
+  if (!vehicle.photos.includes(photo))
+    return res.status(404).json({ message: 'Photo not found on this car' });
+
+  vehicle.photos = vehicle.photos.filter((p) => p !== photo);
+  await vehicle.save();
+
+  // Delete the file only if no other car still uses it (your seeded cars share photos)
+  const stillUsed = await Vehicle.exists({ photos: photo });
+  if (!stillUsed) removeFile(path.basename(photo));
+
+  res.json(vehicle);
+});
+
 module.exports = router;
