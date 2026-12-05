@@ -1,24 +1,29 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { api, photoUrl } from '../api';
 import { useAuth } from '../AuthContext';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
 export default function CarDetails() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [car, setCar] = useState(null);
+  const [busy, setBusy] = useState([]);
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState(DATE_RE.test(params.get('start') || '') ? params.get('start') : '');
+  const [endDate, setEndDate] = useState(DATE_RE.test(params.get('end') || '') ? params.get('end') : '');
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
     api(`/vehicles/${id}`).then(setCar).catch((err) => setLoadError(err.message));
+    api(`/vehicles/${id}/availability`).then(setBusy).catch(() => setBusy([]));
   }, [id]);
 
   if (loadError) return <div className="container"><p className="error">{loadError}</p></div>;
@@ -32,6 +37,9 @@ export default function CarDetails() {
   const verified = car.hostId?.verificationStatus === 'verified';
   const today = new Date().toISOString().split('T')[0];
   const hostName = car.hostId?.fullName || 'Host';
+  const conflict = days > 0 && busy.some(
+    (b) => new Date(startDate) < new Date(b.endDate) && new Date(endDate) > new Date(b.startDate)
+  );
 
   async function requestBooking(e) {
     e.preventDefault();
@@ -73,6 +81,15 @@ export default function CarDetails() {
         )}
         <h3>About this car</h3>
         <p className="muted desc">{car.description || 'No description provided.'}</p>
+
+        {busy.length > 0 && (
+          <>
+            <h3>Already booked</h3>
+            <div className="spec-row">
+              {busy.map((b, i) => <span key={i}>{fmt(b.startDate)} to {fmt(b.endDate)}</span>)}
+            </div>
+          </>
+        )}
       </div>
 
       <div>
@@ -117,6 +134,9 @@ export default function CarDetails() {
                   <input type="date" min={startDate || today} value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
                 </div>
               </div>
+              {conflict && (
+                <p className="error">This car is already booked for part of those dates. Please choose other dates.</p>
+              )}
               {days > 0 && (
                 <div className="price-lines">
                   <div className="price-row">
@@ -128,7 +148,7 @@ export default function CarDetails() {
                 </div>
               )}
               {error && <p className="error">{error}</p>}
-              <button type="submit" disabled={sending} style={{ width: '100%', marginTop: 16 }}>
+              <button type="submit" disabled={sending || conflict} style={{ width: '100%', marginTop: 16 }}>
                 {sending ? 'Sending...' : 'Request to book'}
               </button>
               <p className="muted" style={{ textAlign: 'center', margin: '10px 0 0' }}>You won't be charged yet. The owner accepts or declines first.</p>

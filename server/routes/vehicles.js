@@ -29,9 +29,10 @@ router.get('/mine', protect, allowRoles('host'), async (req, res) => {
   res.json(vehicles);
 });
 
-// Anyone can search active cars (cars of suspended hosts are hidden)
+// Anyone can search active cars (cars of suspended hosts are hidden).
+// With startDate and endDate, cars already confirmed for those dates are left out.
 router.get('/', async (req, res) => {
-  const { vehicleType, fuelType, location, minPrice, maxPrice } = req.query;
+  const { vehicleType, fuelType, location, minPrice, maxPrice, startDate, endDate } = req.query;
   const suspendedHosts = await User.find({ accountStatus: 'suspended' }).distinct('_id');
   const filter = { listingStatus: 'active', hostId: { $nin: suspendedHosts } };
   if (vehicleType) filter.vehicleType = vehicleType;
@@ -42,10 +43,36 @@ router.get('/', async (req, res) => {
     if (minPrice) filter.dailyPrice.$gte = Number(minPrice);
     if (maxPrice) filter.dailyPrice.$lte = Number(maxPrice);
   }
+  if (startDate || endDate) {
+    const s = new Date(startDate);
+    const e = new Date(endDate);
+    if (!startDate || !endDate || isNaN(s) || isNaN(e) || e <= s)
+      return res.status(400).json({ message: 'Choose a valid pick-up date and a later return date' });
+    const busy = await Booking.find({
+      status: 'confirmed',
+      startDate: { $lt: e },
+      endDate: { $gt: s }
+    }).distinct('vehicleId');
+    filter._id = { $nin: busy };
+  }
   const vehicles = await Vehicle.find(filter)
     .populate('hostId', 'fullName verificationStatus')
     .sort({ createdAt: -1 });
   res.json(vehicles);
+});
+
+// Dates when one car is already booked (no customer details)
+router.get('/:id/availability', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id))
+    return res.status(400).json({ message: 'Invalid car id' });
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const booked = await Booking.find({
+    vehicleId: req.params.id,
+    status: 'confirmed',
+    endDate: { $gte: today }
+  }).select('startDate endDate -_id').sort({ startDate: 1 });
+  res.json(booked);
 });
 
 // One car's details

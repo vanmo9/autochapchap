@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import CarCard from '../components/CarCard';
 
-const EMPTY = { location: '', vehicleType: '', fuelType: '', maxPrice: '' };
+const DAY_MS = 24 * 60 * 60 * 1000;
+const EMPTY = { location: '', vehicleType: '', fuelType: '', maxPrice: '', startDate: '', endDate: '' };
 const TYPES = [
   { value: '', label: 'All cars' },
   { value: 'sedan', label: 'Sedan' },
@@ -11,20 +12,28 @@ const TYPES = [
   { value: 'van', label: 'Van' },
   { value: 'pickup', label: 'Pickup' }
 ];
+const fmtDay = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 
 export default function Home() {
   const [filters, setFilters] = useState(EMPTY);
+  const [applied, setApplied] = useState(EMPTY);
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const today = new Date().toISOString().split('T')[0];
 
   async function search(f) {
-    setLoading(true);
     setError('');
+    if ((f.startDate && !f.endDate) || (!f.startDate && f.endDate))
+      return setError('Choose both a pick-up date and a return date.');
+    if (f.startDate && f.endDate && f.endDate <= f.startDate)
+      return setError('The return date must be after the pick-up date.');
+    setLoading(true);
     const params = new URLSearchParams();
     Object.entries(f).forEach(([key, value]) => { if (value) params.append(key, value); });
     try {
       setCars(await api(`/vehicles?${params.toString()}`));
+      setApplied(f);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -42,6 +51,11 @@ export default function Home() {
     search(next);
   }
 
+  const days = applied.startDate && applied.endDate
+    ? Math.ceil((new Date(applied.endDate) - new Date(applied.startDate)) / DAY_MS)
+    : 0;
+  const query = days > 0 ? `?start=${applied.startDate}&end=${applied.endDate}` : '';
+
   return (
     <div className="container wide">
       <section className="hero">
@@ -57,6 +71,14 @@ export default function Home() {
         <div>
           <label>Location</label>
           <input placeholder="e.g. Nairobi" value={filters.location} onChange={update('location')} />
+        </div>
+        <div>
+          <label>Pick-up</label>
+          <input type="date" min={today} value={filters.startDate} onChange={update('startDate')} />
+        </div>
+        <div>
+          <label>Return</label>
+          <input type="date" min={filters.startDate || today} value={filters.endDate} onChange={update('endDate')} />
         </div>
         <div>
           <label>Car type</label>
@@ -88,7 +110,7 @@ export default function Home() {
           <button
             type="button"
             className="secondary"
-            onClick={() => { setFilters(EMPTY); search(EMPTY); }}
+            onClick={() => { setFilters(EMPTY); setError(''); search(EMPTY); }}
           >
             Clear
           </button>
@@ -112,12 +134,15 @@ export default function Home() {
       {loading ? (
         <p>Loading cars...</p>
       ) : cars.length === 0 ? (
-        <p>No cars found. Try changing the filters.</p>
+        <p>No cars found{days > 0 ? ' for those dates' : ''}. Try changing the filters or dates.</p>
       ) : (
         <>
-          <h2>{cars.length} car{cars.length === 1 ? '' : 's'} available</h2>
+          <h2>
+            {cars.length} car{cars.length === 1 ? '' : 's'} available
+            {days > 0 ? ` from ${fmtDay(applied.startDate)} to ${fmtDay(applied.endDate)}` : ''}
+          </h2>
           <div className="grid">
-            {cars.map((car) => <CarCard key={car._id} car={car} />)}
+            {cars.map((car) => <CarCard key={car._id} car={car} query={query} days={days} />)}
           </div>
         </>
       )}
@@ -132,7 +157,7 @@ export default function Home() {
           </div>
           <div className="trust-item">
             <h3>ID checked once, visible to both</h3>
-            <p>Upload your national ID and driving licence. An admin reviews them and owners see your verified status.</p>
+            <p>Upload your national ID, driving licence and a live selfie. An admin reviews them and owners see your verified status.</p>
           </div>
           <div className="trust-item">
             <h3>The price you see is the price</h3>

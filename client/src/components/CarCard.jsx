@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { photoUrl } from '../api';
 
-export default function CarCard({ car }) {
+export default function CarCard({ car, query = '', days = 0 }) {
   const verified = car.hostId?.verificationStatus === 'verified';
   return (
-    <Link to={`/cars/${car._id}`} className="car-card">
+    <Link to={`/cars/${car._id}${query}`} className="car-card">
       <div className="car-media">
         {car.photos?.length > 0 ? (
           <img src={photoUrl(car.photos[0])} alt={`${car.make} ${car.model}`} className="car-photo" />
@@ -16,6 +16,9 @@ export default function CarCard({ car }) {
       <h3>{car.make} {car.model} ({car.year})</h3>
       <p className="muted">{car.location}</p>
       <p><strong>KES {car.dailyPrice.toLocaleString()} / day</strong></p>
+      {days > 0 && (
+        <p className="muted">KES {(car.dailyPrice * days).toLocaleString()} for {days} day{days === 1 ? '' : 's'}</p>
+      )}
       <p className="muted">{car.vehicleType} · {car.fuelType} · {car.seats} seats</p>
     </Link>
   );
