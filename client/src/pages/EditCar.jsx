@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api, uploadPhotos, photoUrl } from '../api';
+import { confirmAction } from '../confirm';
 
 const MAX_PHOTOS = 5;
 
@@ -45,7 +46,7 @@ export default function EditCar() {
   }
 
   async function removePhoto(photo) {
-    if (!window.confirm('Remove this photo?')) return;
+    if (!(await confirmAction({ title: 'Remove this photo?', message: 'It will be taken off this listing.', confirmLabel: 'Remove photo', danger: true }))) return;
     setError('');
     setNotice('');
     try {

@@ -79,7 +79,7 @@ export default function AddCar() {
           </div>
           <div>
             <label>Year</label>
-            <input type="number" min="1990" value={form.year} onChange={update('year')} placeholder="2018" required />
+            <input type="number" min="1990" max={new Date().getFullYear() + 1} value={form.year} onChange={update('year')} placeholder="2018" required />
           </div>
           <div>
             <label>Seats</label>

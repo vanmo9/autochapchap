@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { confirmAction } from '../confirm';
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -53,7 +54,13 @@ export default function HostDashboard() {
   }
 
   async function deleteCar(car) {
-    if (!window.confirm(`Delete ${car.make} ${car.model}? It will be removed from the site. This cannot be undone.`)) return;
+    const ok = await confirmAction({
+      title: `Delete ${car.make} ${car.model}?`,
+      message: 'It will be removed from the site. This cannot be undone.',
+      confirmLabel: 'Delete car',
+      danger: true
+    });
+    if (!ok) return;
     setError('');
     try {
       await api(`/vehicles/${car._id}`, { method: 'DELETE' });
@@ -100,7 +107,9 @@ export default function HostDashboard() {
                 <td>KES {car.dailyPrice.toLocaleString()}</td>
                 <td><span className="badge">{car.listingStatus}</span></td>
                 <td>
-                  <Link to={`/host/cars/${car._id}/edit`}><button className="secondary small">Edit</button></Link>{' '}<button className="secondary small danger" onClick={() => deleteCar(car)}>Delete</button>{' '}<button className="secondary small" onClick={() => toggleCar(car)}>
+                  <Link to={`/host/cars/${car._id}/edit`}><button className="secondary small">Edit</button></Link>{' '}
+                  <button className="secondary small danger" onClick={() => deleteCar(car)}>Delete</button>{' '}
+                  <button className="secondary small" onClick={() => toggleCar(car)}>
                     {car.listingStatus === 'active' ? 'Pause' : 'Activate'}
                   </button>
                 </td>
@@ -133,7 +142,7 @@ export default function HostDashboard() {
                   <td>{b.vehicleId?.make} {b.vehicleId?.model}</td>
                   <td>{fmt(b.startDate)} to {fmt(b.endDate)}</td>
                   <td>KES {b.totalPrice.toLocaleString()}</td>
-                  <td><span className="badge">{b.status}</span></td>
+                  <td><span className={`badge st-${b.status}`}>{b.status}</span></td>
                   <td>
                     {p ? (
                       <>

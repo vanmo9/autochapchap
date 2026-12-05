@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { confirmAction } from '../confirm';
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -32,7 +33,13 @@ export default function MyBookings() {
 
   async function cancel(b) {
     const paid = paymentFor(b)?.status === 'paid';
-    if (!window.confirm(paid ? 'Cancel this booking? Your payment will be refunded.' : 'Cancel this booking?')) return;
+    const ok = await confirmAction({
+      title: 'Cancel this booking?',
+      message: paid ? 'Your payment will be refunded.' : 'This cannot be undone.',
+      confirmLabel: 'Cancel booking',
+      danger: true
+    });
+    if (!ok) return;
     setError('');
     setNotice('');
     setBusyId(b._id);

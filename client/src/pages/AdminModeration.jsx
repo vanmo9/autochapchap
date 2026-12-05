@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { confirmAction } from '../confirm';
 
 export default function AdminModeration() {
   const [tab, setTab] = useState('cars');
@@ -22,10 +23,15 @@ export default function AdminModeration() {
   useEffect(() => { load(); }, []);
 
   async function moderateCar(car, action) {
-    const text = action === 'remove'
-      ? 'Remove this listing? Its open future bookings will be cancelled and any payments refunded.'
-      : 'Restore this listing?';
-    if (!window.confirm(text)) return;
+    const ok = await confirmAction({
+      title: action === 'remove' ? 'Remove this listing?' : 'Restore this listing?',
+      message: action === 'remove'
+        ? 'Its open future bookings will be cancelled and any payments refunded.'
+        : `${car.make} ${car.model} will be visible on the site again.`,
+      confirmLabel: action === 'remove' ? 'Remove listing' : 'Restore listing',
+      danger: action === 'remove'
+    });
+    if (!ok) return;
     setError('');
     setNotice('');
     setBusyId(car._id);
@@ -45,10 +51,15 @@ export default function AdminModeration() {
   }
 
   async function moderateUser(user, action) {
-    const text = action === 'suspend'
-      ? `Suspend ${user.fullName}? They will not be able to log in or use the system.`
-      : `Reactivate ${user.fullName}?`;
-    if (!window.confirm(text)) return;
+    const ok = await confirmAction({
+      title: action === 'suspend' ? `Suspend ${user.fullName}?` : `Reactivate ${user.fullName}?`,
+      message: action === 'suspend'
+        ? 'They will not be able to log in or use the system.'
+        : 'They will be able to log in and use the system again.',
+      confirmLabel: action === 'suspend' ? 'Suspend user' : 'Reactivate user',
+      danger: action === 'suspend'
+    });
+    if (!ok) return;
     setError('');
     setNotice('');
     setBusyId(user._id);

@@ -94,8 +94,7 @@ router.delete('/:id', protect, allowRoles('host'), async (req, res) => {
     return res.status(400).json({
       message: `This car has ${open} open booking${open === 1 ? '' : 's'}. Decline requests and finish or cancel trips first.`
     });
-  vehicle.listingStatus = 'deleted';
-  await vehicle.save();
+  await Vehicle.updateOne({ _id: vehicle._id }, { listingStatus: 'deleted' });
   res.json({ message: 'Car deleted' });
 });
 
