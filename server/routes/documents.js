@@ -13,6 +13,7 @@ const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'application/pdf': '.pdf' };
+const TYPES = ['national_id', 'driving_licence', 'selfie'];
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -34,12 +35,13 @@ const publicDoc = (d) => ({
   createdAt: d.createdAt
 });
 
-// Works out the user's overall status from their documents
+// Works out the user's overall status from their documents.
+// "verified" needs all three documents approved.
 async function recomputeStatus(userId) {
   const docs = await VerificationDocument.find({ userId });
   let status = 'not_uploaded';
   if (docs.some((d) => d.status === 'rejected')) status = 'rejected';
-  else if (docs.length === 2 && docs.every((d) => d.status === 'approved')) status = 'verified';
+  else if (TYPES.every((t) => docs.some((d) => d.documentType === t && d.status === 'approved'))) status = 'verified';
   else if (docs.length > 0) status = 'pending';
   await User.findByIdAndUpdate(userId, { verificationStatus: status });
   return status;
@@ -55,9 +57,13 @@ router.post('/', protect, allowRoles('customer', 'host'), (req, res) => {
     try {
       if (!req.file) return res.status(400).json({ message: 'Please choose a file' });
       const { documentType } = req.body;
-      if (!['national_id', 'driving_licence'].includes(documentType)) {
+      if (!TYPES.includes(documentType)) {
         removeFile(req.file.filename);
-        return res.status(400).json({ message: 'Document type must be national_id or driving_licence' });
+        return res.status(400).json({ message: 'Document type must be national_id, driving_licence or selfie' });
+      }
+      if (documentType === 'selfie' && req.file.mimetype === 'application/pdf') {
+        removeFile(req.file.filename);
+        return res.status(400).json({ message: 'A selfie must be a photo, not a PDF' });
       }
       const existing = await VerificationDocument.findOne({ userId: req.user.id, documentType });
       if (existing) {
@@ -90,12 +96,22 @@ router.get('/mine', protect, async (req, res) => {
   res.json({ verificationStatus: user.verificationStatus, documents: docs.map(publicDoc) });
 });
 
-// Admin sees documents waiting for review
+// Admin sees documents waiting for review (with the id of each person's national ID, for comparing)
 router.get('/pending', protect, allowRoles('admin'), async (req, res) => {
   const docs = await VerificationDocument.find({ status: 'pending' })
     .populate('userId', 'fullName email phone role')
     .sort({ createdAt: 1 });
-  res.json(docs.map((d) => ({ ...publicDoc(d), user: d.userId })));
+  const userIds = docs.filter((d) => d.userId).map((d) => d.userId._id);
+  const idDocs = await VerificationDocument.find({
+    documentType: 'national_id',
+    userId: { $in: userIds }
+  }).select('userId');
+  const idByUser = Object.fromEntries(idDocs.map((x) => [String(x.userId), String(x._id)]));
+  res.json(docs.map((d) => ({
+    ...publicDoc(d),
+    user: d.userId,
+    idDocId: d.userId ? idByUser[String(d.userId._id)] || null : null
+  })));
 });
 
 // Only the owner or an Admin can open a file

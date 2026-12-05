@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 
 const API_URL = 'http://localhost:5000/api';
-const LABEL = { national_id: 'National ID', driving_licence: 'Driving licence' };
+const LABEL = { national_id: 'National ID', driving_licence: 'Driving licence', selfie: 'Live selfie' };
 const fmt = (d) =>
   new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -118,7 +118,21 @@ export default function AdminReview() {
             </button>
           </div>
 
-          {openId === d.id && <div style={{ marginTop: 12 }}><Preview docId={d.id} /></div>}
+          {openId === d.id && (
+            <div style={{ marginTop: 12 }}>
+              {d.documentType === 'selfie' && (
+                <p className="muted">
+                  Check: the face matches the ID photo, the ID is held next to the face, and the name on the ID matches the account name ({d.user?.fullName}).
+                </p>
+              )}
+              <div className="compare">
+                <div><p className="muted">{LABEL[d.documentType]}</p><Preview docId={d.id} /></div>
+                {d.documentType === 'selfie' && d.idDocId && (
+                  <div><p className="muted">National ID</p><Preview docId={d.idDocId} /></div>
+                )}
+              </div>
+            </div>
+          )}
 
           {rejectId === d.id && (
             <div style={{ marginTop: 12 }}>
