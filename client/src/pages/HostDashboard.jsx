@@ -163,7 +163,7 @@ export default function HostDashboard() {
                     {b.status === 'requested' && (
                       <div className="actions">
                         <button className="small" disabled={busyId === b._id} onClick={() => act(b._id, 'respond', { action: 'confirm' })}>Accept</button>
-                        <button className="secondary small" disabled={busyId === b._id} onClick={() => act(b._id, 'respond', { action: 'decline' })}>Decline</button>
+                        <button className="small danger-solid" disabled={busyId === b._id} onClick={() => act(b._id, 'respond', { action: 'decline' })}>Decline</button>
                       </div>
                     )}
                     {b.status === 'confirmed' && started && (
