@@ -12,6 +12,8 @@ const vehicleSchema = new mongoose.Schema({
   dailyPrice: { type: Number, required: true, min: 1, max: 200000 },  
   description: { type: String, default: '' },
   photos: { type: [String], default: [] },
+  allowedArea: { lat: Number, lng: Number, radiusKm: Number },
+  lastPosition: { lat: Number, lng: Number, speedKph: Number, at: Date },
   listingStatus: { type: String, enum: ['active', 'paused', 'removed', 'deleted'], default: 'active' }
 }, { timestamps: true });
 

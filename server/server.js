@@ -20,6 +20,7 @@ app.use('/api/bookings', require('./routes/bookings'));
 app.use('/api/documents', require('./routes/documents'));
 app.use('/api/payments', require('./routes/payments'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/tracking', require('./routes/tracking'));
 
 const PORT = process.env.PORT || 5000;
 mongoose.connect(process.env.MONGO_URI)

@@ -258,3 +258,26 @@ button.danger-solid:hover { background: #8F1B12; border-color: #8F1B12; }
 
 .auth-tabs { display: none; }
 .auth-box h1 { margin-bottom: 4px; }
+
+.track-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; margin-top: 16px; align-items: start; }
+.track-map { height: 600px; width: 100%; border-radius: 16px; border: 1px solid var(--line); font: inherit; }
+.track-map-wrap.picking .leaflet-container { cursor: crosshair; }
+.track-panel { display: flex; flex-direction: column; gap: 14px; }
+.track-panel .card { padding: 16px; }
+.track-panel h3 { margin: 0 0 8px; font-size: 16px; }
+.track-panel label { display: block; font-weight: 600; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+.track-panel .check { display: flex; align-items: center; gap: 8px; font-weight: 500; margin-top: 12px; }
+.track-panel .check input { width: auto; }
+.pill { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.pill-ok { background: #DFF3EA; color: #0B5D3B; }
+.pill-out { background: #FDE8E8; color: #9B1C1C; }
+.pill-idle { background: var(--surface); color: var(--muted); }
+.car-pin-wrap { background: transparent; border: 0; }
+.car-pin { width: 22px; height: 22px; border-radius: 50%; background: #0B6E4F; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.car-pin.out { background: #B42318; animation: pulse 1.2s infinite; }
+.centre-pin { width: 12px; height: 12px; border-radius: 50%; background: #14211B; border: 2px solid #fff; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.55); } 100% { box-shadow: 0 0 0 18px rgba(180, 35, 24, 0); } }
+.alert-stack { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.alert-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #FDE8E8; border: 1px solid #F5C2C2; color: #7A1313; border-radius: 14px; padding: 14px 18px; }
+.alert-card .muted { color: #9B1C1C; }
+@media (max-width: 900px) { .track-layout { grid-template-columns: 1fr; } .track-map { height: 420px; } }

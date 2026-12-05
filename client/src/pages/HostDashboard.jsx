@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { confirmAction } from '../confirm';
+import TrackingAlerts from '../components/TrackingAlerts';
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -83,6 +84,8 @@ export default function HostDashboard() {
 
       {error && <p className="error">{error}</p>}
 
+      <TrackingAlerts />
+
       <div className="stats">
         <div className="card stat"><span>Listed cars</span><strong>{cars ? cars.length : '-'}</strong></div>
         <div className="card stat"><span>Pending requests</span><strong>{count('requested')}</strong></div>
@@ -107,7 +110,7 @@ export default function HostDashboard() {
                 <td>KES {car.dailyPrice.toLocaleString()}</td>
                 <td><span className="badge">{car.listingStatus}</span></td>
                 <td>
-                  <Link to={`/host/cars/${car._id}/edit`}><button className="secondary small">Edit</button></Link>{' '}
+                  <Link to={`/host/cars/${car._id}/edit`}><button className="secondary small">Edit</button></Link>{' '}<Link to={`/host/cars/${car._id}/track`}><button className="secondary small">Track</button></Link>{' '}
                   <button className="secondary small danger" onClick={() => deleteCar(car)}>Delete</button>{' '}
                   <button className="secondary small" onClick={() => toggleCar(car)}>
                     {car.listingStatus === 'active' ? 'Pause' : 'Activate'}
