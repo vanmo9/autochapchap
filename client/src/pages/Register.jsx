@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
+import AuthLayout from '../components/AuthLayout';
 
 export default function Register() {
   const { register } = useAuth();
@@ -22,8 +23,7 @@ export default function Register() {
   }
 
   return (
-    <div className="card form-card">
-      <h2>Create your account</h2>
+    <AuthLayout active="register" title="Create your account">
       {error && <p className="error">{error}</p>}
       <form onSubmit={handleSubmit}>
         <label>Full name</label>
@@ -34,14 +34,35 @@ export default function Register() {
         <input value={form.phone} onChange={update('phone')} required />
         <label>Password (at least 8 characters)</label>
         <input type="password" value={form.password} onChange={update('password')} required />
+
         <label>I want to</label>
-        <select value={form.role} onChange={update('role')}>
-          <option value="customer">Rent a car (Customer)</option>
-          <option value="host">List my car (Host)</option>
-        </select>
-        <button type="submit">Register</button>
+        <div className="role-toggle" data-role={form.role} role="radiogroup" aria-label="Account type">
+          <span className="role-thumb" />
+          <button
+            type="button"
+            role="radio"
+            aria-checked={form.role === 'customer'}
+            onClick={() => setForm({ ...form, role: 'customer' })}
+          >
+            Rent a car
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={form.role === 'host'}
+            onClick={() => setForm({ ...form, role: 'host' })}
+          >
+            List my car
+          </button>
+        </div>
+        <p className="auth-note" style={{ textAlign: 'left', marginTop: 8 }}>
+          You are signing up as a {form.role === 'host' ? 'host (car owner)' : 'customer (renter)'}.
+        </p>
+
+        <button type="submit">Create account</button>
       </form>
-      <p>Already registered? <Link to="/login">Log in</Link></p>
-    </div>
+      <p className="auth-note">By registering you agree to upload your ID, licence and a live selfie for verification.</p>
+      <p className="auth-note">Already registered? <Link to="/login">Log in</Link></p>
+    </AuthLayout>
   );
 }

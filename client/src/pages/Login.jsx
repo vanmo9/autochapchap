@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
+import AuthLayout from '../components/AuthLayout';
 
 export default function Login() {
   const { login } = useAuth();
@@ -21,8 +22,7 @@ export default function Login() {
   }
 
   return (
-    <div className="card form-card">
-      <h2>Log in</h2>
+    <AuthLayout active="login" title="Welcome back">
       {error && <p className="error">{error}</p>}
       <form onSubmit={handleSubmit}>
         <label>Email</label>
@@ -31,7 +31,7 @@ export default function Login() {
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         <button type="submit">Log in</button>
       </form>
-      <p>No account? <Link to="/register">Register</Link></p>
-    </div>
+      <p className="auth-note">No account? <Link to="/register">Register</Link></p>
+    </AuthLayout>
   );
 }
