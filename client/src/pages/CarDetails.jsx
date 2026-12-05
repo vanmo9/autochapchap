@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { api, photoUrl } from '../api';
 import { useAuth } from '../AuthContext';
+import ReviewsSection from '../components/ReviewsSection';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -81,6 +82,8 @@ export default function CarDetails() {
         )}
         <h3>About this car</h3>
         <p className="muted desc">{car.description || 'No description provided.'}</p>
+
+        <ReviewsSection vehicleId={car._id} />
 
         {busy.length > 0 && (
           <>

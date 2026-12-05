@@ -283,3 +283,13 @@ button.danger-solid:hover { background: #8F1B12; border-color: #8F1B12; }
 @media (max-width: 900px) { .track-layout { grid-template-columns: 1fr; } .track-map { height: 420px; } }
 
 td .actions { flex-wrap: nowrap; white-space: nowrap; }
+
+.stars { color: #E0A100; letter-spacing: 1px; }
+.star-input { display: flex; gap: 2px; margin: 4px 0 6px; }
+.star-input button { background: none; border: 0; padding: 2px 4px; font-size: 32px; line-height: 1; color: #C9D2CD; }
+.star-input button:hover { background: none; color: #E0A100; }
+.star-input button.on { color: #E0A100; }
+.reviews { margin-top: 28px; }
+.reviews h3 { margin-bottom: 12px; }
+.review { border-top: 1px solid var(--line); padding: 14px 0; }
+.review p { margin: 6px 0 0; font-size: 15px; }

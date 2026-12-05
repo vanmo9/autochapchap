@@ -1,24 +1,35 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { confirmAction } from '../confirm';
+import { Stars, StarInput } from '../components/Stars';
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
 export default function MyBookings() {
   const [bookings, setBookings] = useState(null);
   const [payments, setPayments] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
   const [payingId, setPayingId] = useState('');
   const [phone, setPhone] = useState('');
   const [payError, setPayError] = useState('');
   const [notice, setNotice] = useState('');
+  const [reviewingId, setReviewingId] = useState('');
+  const [stars, setStars] = useState(0);
+  const [comment, setComment] = useState('');
+  const [reviewError, setReviewError] = useState('');
 
   async function load() {
     try {
-      const [b, p] = await Promise.all([api('/bookings/mine'), api('/payments/mine')]);
+      const [b, p, r] = await Promise.all([
+        api('/bookings/mine'),
+        api('/payments/mine'),
+        api('/reviews/mine')
+      ]);
       setBookings(b);
       setPayments(p);
+      setReviews(r);
     } catch (err) {
       setError(err.message);
     }
@@ -27,6 +38,7 @@ export default function MyBookings() {
   useEffect(() => { load(); }, []);
 
   const paymentFor = (b) => payments.find((p) => p.bookingId === b._id);
+  const reviewFor = (b) => reviews.find((r) => r.bookingId === b._id);
 
   const canCancel = (b) =>
     b.status === 'requested' || (b.status === 'confirmed' && new Date(b.startDate) > new Date());
@@ -72,7 +84,34 @@ export default function MyBookings() {
     }
   }
 
+  function startReview(b) {
+    setReviewingId(b._id);
+    setPayingId('');
+    setStars(0);
+    setComment('');
+    setReviewError('');
+    setNotice('');
+  }
+
+  async function submitReview(e, b) {
+    e.preventDefault();
+    setReviewError('');
+    if (stars < 1) return setReviewError('Please choose a star rating.');
+    setBusyId(b._id);
+    try {
+      await api('/reviews', { method: 'POST', body: { bookingId: b._id, rating: stars, comment } });
+      setReviewingId('');
+      setNotice('Thank you for your review.');
+      await load();
+    } catch (err) {
+      setReviewError(err.message);
+    } finally {
+      setBusyId('');
+    }
+  }
+
   const payingBooking = bookings?.find((b) => b._id === payingId);
+  const reviewingBooking = bookings?.find((b) => b._id === reviewingId);
 
   return (
     <div className="container">
@@ -89,6 +128,8 @@ export default function MyBookings() {
           <tbody>
             {bookings.map((b) => {
               const p = paymentFor(b);
+              const review = reviewFor(b);
+              const canRate = b.status === 'completed' && !review;
               return (
                 <tr key={b._id}>
                   <td>{b.vehicleId?.make} {b.vehicleId?.model}</td>
@@ -112,7 +153,7 @@ export default function MyBookings() {
                   <td>
                     <div className="actions">
                       {b.status === 'confirmed' && !p && (
-                        <button className="small" onClick={() => { setPayingId(b._id); setPayError(''); setNotice(''); }}>
+                        <button className="small" onClick={() => { setPayingId(b._id); setReviewingId(''); setPayError(''); setNotice(''); }}>
                           Pay now
                         </button>
                       )}
@@ -121,7 +162,13 @@ export default function MyBookings() {
                           Cancel
                         </button>
                       )}
-                      {!(b.status === 'confirmed' && !p) && !canCancel(b) && <span className="muted">-</span>}
+                      {canRate && (
+                        <button className="small" onClick={() => startReview(b)}>Rate trip</button>
+                      )}
+                      {review && <span title="Your rating"><Stars value={review.rating} /></span>}
+                      {!(b.status === 'confirmed' && !p) && !canCancel(b) && !canRate && !review && (
+                        <span className="muted">-</span>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -144,6 +191,28 @@ export default function MyBookings() {
               {busyId === payingBooking._id ? 'Processing...' : 'Confirm payment'}
             </button>
             <button type="button" className="secondary" onClick={() => setPayingId('')}>Close</button>
+          </div>
+        </form>
+      )}
+
+      {reviewingBooking && (
+        <form onSubmit={(e) => submitReview(e, reviewingBooking)} className="card" style={{ maxWidth: 440, marginTop: 24 }}>
+          <h3>Rate your trip in the {reviewingBooking.vehicleId?.make} {reviewingBooking.vehicleId?.model}</h3>
+          <StarInput value={stars} onChange={setStars} />
+          <label>Comment (optional)</label>
+          <textarea
+            rows="3"
+            maxLength={600}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="How was the car and the handover?"
+          />
+          {reviewError && <p className="error">{reviewError}</p>}
+          <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
+            <button type="submit" disabled={busyId === reviewingBooking._id}>
+              {busyId === reviewingBooking._id ? 'Sending...' : 'Submit review'}
+            </button>
+            <button type="button" className="secondary" onClick={() => setReviewingId('')}>Close</button>
           </div>
         </form>
       )}

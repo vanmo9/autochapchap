@@ -8,6 +8,7 @@ const Vehicle = require('../models/Vehicle');
 const Booking = require('../models/Booking');
 const VerificationDocument = require('../models/VerificationDocument');
 const Payment = require('../models/Payment');
+const Review = require('../models/Review');
 
 const DEMO_PASSWORD = 'Demo12345';
 const DOMAIN = '@demo.autochapchap.com';
@@ -59,6 +60,7 @@ async function main() {
   // remove earlier demo data only
   const old = await User.find({ email: new RegExp(DOMAIN.replace(/\./g, '\\.') + '$') }).select('_id');
   const oldIds = old.map((u) => u._id);
+  await Review.deleteMany({ $or: [{ customerId: { $in: oldIds } }, { hostId: { $in: oldIds } }] });
   await Payment.deleteMany({ $or: [{ customerId: { $in: oldIds } }, { hostId: { $in: oldIds } }] });
   await Booking.deleteMany({ $or: [{ customerId: { $in: oldIds } }, { hostId: { $in: oldIds } }] });
   await Vehicle.deleteMany({ hostId: { $in: oldIds } });
@@ -147,6 +149,29 @@ async function main() {
     booking(mary, byModel('Axio'), 20, 22, 'declined'),
     booking(mary, byModel('Harrier'), -10, -7, 'completed')
   ]);
+
+  // reviews for past trips (a few cars have none yet)
+  const feedback = [
+    [5, 'Clean car and a smooth handover. Would hire again.'],
+    [5, 'Good value and the owner replied fast.'],
+    [4, 'Car was as described. Pick-up was easy.'],
+    [4, 'Comfortable ride, a little dusty inside but fine.'],
+    [5, 'Great for our weekend trip.'],
+    [3, 'Okay overall. Handover was 30 minutes late.'],
+    [5, 'Very reliable and fuel efficient.'],
+    [4, 'Owner was helpful and flexible with timing.']
+  ];
+  const pastTrips = [];
+  cars.forEach((c, i) => {
+    if (i % 5 === 4) return;
+    pastTrips.push(booking(i % 2 ? brian : mary, c, -30 - i, -27 - i, 'completed'));
+    if (i % 3 === 0) pastTrips.push(booking(i % 2 ? mary : brian, c, -60 - i, -57 - i, 'completed'));
+  });
+  const doneTrips = await Booking.insertMany(pastTrips);
+  await Review.insertMany(doneTrips.map((b, k) => ({
+    bookingId: b._id, vehicleId: b.vehicleId, hostId: b.hostId, customerId: b.customerId,
+    rating: feedback[k % feedback.length][0], comment: feedback[k % feedback.length][1]
+  })));
 
   console.log(`Demo data ready: ${cars.length} cars with photos.`);
   console.log(`Demo accounts (password ${DEMO_PASSWORD}):`);

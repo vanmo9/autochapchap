@@ -17,6 +17,7 @@ const fmtDay = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', 
 export default function Home() {
   const [filters, setFilters] = useState(EMPTY);
   const [applied, setApplied] = useState(EMPTY);
+  const [ratings, setRatings] = useState({});
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -32,7 +33,9 @@ export default function Home() {
     const params = new URLSearchParams();
     Object.entries(f).forEach(([key, value]) => { if (value) params.append(key, value); });
     try {
-      setCars(await api(`/vehicles?${params.toString()}`));
+      const list = await api(`/vehicles?${params.toString()}`);
+      setCars(list);
+      api(`/reviews/summary?ids=${list.map((c) => c._id).join(',')}`).then(setRatings).catch(() => setRatings({}));
       setApplied(f);
     } catch (err) {
       setError(err.message);
@@ -142,7 +145,7 @@ export default function Home() {
             {days > 0 ? ` from ${fmtDay(applied.startDate)} to ${fmtDay(applied.endDate)}` : ''}
           </h2>
           <div className="grid">
-            {cars.map((car) => <CarCard key={car._id} car={car} query={query} days={days} />)}
+            {cars.map((car) => <CarCard key={car._id} car={car} query={query} days={days} rating={ratings[car._id]} />)}
           </div>
         </>
       )}
